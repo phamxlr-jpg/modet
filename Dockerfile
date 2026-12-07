@@ -5,8 +5,9 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev 2>/dev/null || npm install --omit=dev
 
-COPY server ./server
-COPY public ./public
+RUN mkdir -p server public
+COPY index.js auth.js questions.js storage.js ./server/
+COPY index.html app.js questions-data.js ./public/
 
 ENV NODE_ENV=production
 ENV PORT=3000
