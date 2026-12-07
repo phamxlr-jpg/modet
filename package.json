@@ -1,0 +1,17 @@
+{
+  "name": "triet-hoc-sync-web",
+  "version": "1.0.0",
+  "description": "Web app Trắc nghiệm Triết học Mác - Lênin 370 câu với đồng bộ thời gian thực và phân quyền Admin/Biên tập viên",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
