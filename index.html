@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Triết học Mác - Lênin • 370 Câu Trắc Nghiệm (Đồng bộ trực tuyến)</title>
+  <style>
+    /* ==========================================================================
+       1. HỆ THỐNG 3 MÀU TỐI GIẢN: NÂU (MẶC ĐỊNH) - TRẮNG - ĐEN
+       ========================================================================== */
+    :root,
+    body[data-theme="brown"] {
+      --bg: #F4ECE1;
+      --surface: #EDE2D3;
+      --fg: #2B1D16;
+      --line: #D6C7B6;
+      --ease-3d: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius: 10px;
+    }
+
+    body[data-theme="white"] {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --fg: #111111;
+      --line: #D4D4D4;
+    }
+
+    body[data-theme="black"] {
+      --bg: #111111;
+      --surface: #1A1A1A;
+      --fg: #F2F2F2;
+      --line: #333333;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--fg);
+      background: var(--bg);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-weight: 600;
+      min-height: 40px;
+      background: var(--surface);
+      transition: transform 0.16s var(--ease-3d), border-color 0.16s, opacity 0.16s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.solid {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    button.dashed {
+      border-style: dashed;
+      border-color: var(--fg);
+    }
+
+    button.sm {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    input[type="text"], input[type="password"], textarea, select {
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      min-height: 40px;
+      width: 100%;
+      outline: none;
+      background: var(--bg);
+    }
+
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus {
+      border-color: var(--fg);
+    }
+
+    /* ==========================================================================
+       2. KHUNG CHÍNH, HEADER 1 HÀNG & THANH TRẠNG THÁI ĐỒNG BỘ
+       ========================================================================== */
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 12px 110px;
+      perspective: 1200px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      padding: 8px 0 10px;
+      border-bottom: 1.5px solid var(--line);
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .nav-tab {
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 40px;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .live-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .live-left, .live-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--fg);
+      opacity: 0.35;
+    }
+
+    .dot.online {
+      opacity: 1;
+      box-shadow: 0 0 0 3px var(--line);
+    }
+
+    .warn-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1.5px dashed var(--fg);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .warn-banner.show {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       3. BẢNG ĐIỀU KHIỂN NỔI 3D (GOM TOÀN BỘ TÙY CHỌN)
+       ========================================================================== */
+    .ctrl-drawer {
+      display: none;
+      background: var(--surface);
+      border: 1.5px solid var(--fg);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      transform-origin: top center;
+      will-change: transform, opacity;
+    }
+
+    .ctrl-drawer.open {
+      display: block;
+      animation: drawer3D 0.26s var(--ease-3d) both;
+    }
+
+    @keyframes drawer3D {
+      from {
+        opacity: 0;
+        transform: translate3d(0, -10px, -40px) rotateX(-8deg);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotateX(0deg);
+      }
+    }
+
+    .ctrl-section {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ctrl-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .theme-btn.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .sync-inline {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .sync-inline input[type="text"] {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       4. HIỆU ỨNG CHUYỂN CẢNH 3D
+       ========================================================================== */
+    .stage-3d {
+      perspective: 1200px;
+      transform-style: preserve-3d;
+    }
+
+    .panel {
+      display: none;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    .panel.active {
+      display: block;
+      animation: tabEnter3D 0.28s var(--ease-3d) both;
+    }
+
+    @keyframes tabEnter3D {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, -30px) rotateX(5deg);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotateX(0deg);
+      }
+    }
+
+    .slide-next {
+      animation: slideNext3D 0.26s var(--ease-3d) both;
+    }
+
+    .slide-prev {
+      animation: slidePrev3D 0.26s var(--ease-3d) both;
+    }
+
+    @keyframes slideNext3D {
+      from { opacity: 0; transform: translate3d(30px, 0, -40px) rotateY(-8deg); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg); }
+    }
+
+    @keyframes slidePrev3D {
+      from { opacity: 0; transform: translate3d(-30px, 0, -40px) rotateY(8deg); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg); }
+    }
+
+    /* ==========================================================================
+       5. THẺ CÂU HỎI & PHƯƠNG ÁN DẤU TÍCH ✓ BÊN PHẢI
+       ========================================================================== */
+    .chip {
+      padding: 6px 11px;
+      font-size: 14px;
+      min-height: 36px;
+    }
+
+    .chip.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-card {
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface);
+    }
+
+    .q-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      border: 1.5px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg);
+    }
+
+    .badge.solid {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .q-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--fg);
+      text-align: left;
+      width: 100%;
+    }
+
+    .opt-item.is-marked {
+      border-color: var(--fg);
+    }
+
+    .opt-item.is-wrong {
+      border-style: dashed;
+      border-color: var(--fg);
+    }
+
+    .opt-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .opt-key {
+      font-weight: 700;
+      min-width: 20px;
+      flex-shrink: 0;
+    }
+
+    .opt-text {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .opt-check {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border: 1.5px solid var(--line);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      margin-top: 1px;
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .opt-item.is-marked .opt-check {
+      border-color: var(--fg);
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .opt-item.is-wrong .opt-check {
+      border-color: var(--fg);
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    /* ==========================================================================
+       6. PHÂN TRANG, SLIDE & THI THỬ
+       ========================================================================== */
+    .pager,
+    .slide-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1.5px solid var(--line);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .exam-box {
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      background: var(--surface);
+    }
+
+    .exam-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-tile {
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 6px;
+      text-align: center;
+      background: var(--bg);
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .exam-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .timer-pill {
+      background: var(--fg);
+      color: var(--bg);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .exam-grid-30 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .exam-grid-30 {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .grid-cell {
+      padding: 6px 2px;
+      min-height: 36px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .grid-cell.answered {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .grid-cell.current {
+      outline: 2px solid var(--fg);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       7. MODAL, QUẢN TRỊ TÀI KHOẢN & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 15, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .user-row, .audit-row {
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+
+    .user-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .user-row-meta {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 8px;
+    }
+
+    .user-row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .form-error {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border: 1.5px dashed var(--fg);
+      border-radius: 8px;
+      background: var(--surface);
+      display: none;
+    }
+
+    .form-error.show {
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate3d(-50%, 16px, 0);
+      background: var(--fg);
+      color: var(--bg);
+      border: 1.5px solid var(--fg);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      transition: transform 0.2s var(--ease-3d), opacity 0.2s var(--ease-3d);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+  </style>
+</head>
+<body data-theme="brown">
+  <div class="app-shell">
+    <!-- HEADER 1 HÀNG 4 NÚT GỌN KHÔNG CẮT CHỮ -->
+    <nav class="topbar" role="tablist">
+      <button class="nav-tab active" data-tab="bank" type="button">Học</button>
+      <button class="nav-tab" data-tab="errors" type="button" id="tabBtnErrors">Lỗi (0)</button>
+      <button class="nav-tab" data-tab="exam" type="button">Thi thử</button>
+      <button class="nav-tab" id="btnToggleCtrl" type="button">Điều khiển</button>
+    </nav>
+
+    <!-- THANH TRẠNG THÁI ĐỒNG BỘ & PHÂN QUYỀN -->
+    <div class="live-strip">
+      <div class="live-left">
+        <span id="liveDot" class="dot"></span>
+        <span id="liveStatusText">Đang kết nối máy chủ...</span>
+        <span class="badge" id="onlineBadge">1 trực tuyến</span>
+      </div>
+      <div class="live-right">
+        <span class="badge" id="roleBadge">Người xem</span>
+        <button type="button" id="btnOpenLogin" class="sm solid">Đăng nhập</button>
+        <button type="button" id="btnOpenAdmin" class="sm solid hidden">Quản trị</button>
+        <button type="button" id="btnQuickLogout" class="sm hidden">Thoát</button>
+      </div>
+    </div>
+
+    <!-- CẢNH BÁO ĐỔI MẬT KHẨU MẶC ĐỊNH CHO ADMIN -->
+    <div id="defaultPassWarn" class="warn-banner">
+      <span>⚠ Tài khoản Admin đang dùng mật khẩu mặc định. Hãy đổi mật khẩu ngay để bảo mật!</span>
+      <button type="button" id="btnWarnChangePass" class="sm solid">Đổi mật khẩu</button>
+    </div>
+
+    <!-- BẢNG ĐIỀU KHIỂN NỔI 3D -->
+    <section id="ctrlDrawer" class="ctrl-drawer" aria-label="Bảng điều khiển">
+      <div class="ctrl-section">
+        <div class="ctrl-head">
+          <span>Tài khoản & Phân quyền đồng bộ</span>
+          <span id="syncVersionLabel">Bản đồng bộ #1</span>
+        </div>
+        <div class="ctrl-row" id="accountActionsRow">
+          <button type="button" id="btnDrawerLogin" class="solid">Đăng nhập tài khoản sửa</button>
+          <button type="button" id="btnDrawerAdmin" class="solid hidden">Quản lý tài khoản & Lịch sử</button>
+          <button type="button" id="btnDrawerChangePass" class="hidden">Đổi mật khẩu</button>
+          <button type="button" id="btnDrawerLogout" class="dashed hidden">Đăng xuất</button>
+          <button type="button" id="btnForceRefresh">Tải lại đáp án mới nhất</button>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-head">
+          <span>Màu giao diện (riêng thiết bị này)</span>
+          <span id="saveStatusLabel">Đồng bộ tự động</span>
+        </div>
+        <div class="theme-seg" id="themeSeg">
+          <button type="button" class="theme-btn active" data-theme-pick="brown">Nâu</button>
+          <button type="button" class="theme-btn" data-theme-pick="white">Trắng</button>
+          <button type="button" class="theme-btn" data-theme-pick="black">Đen</button>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-head">
+          <span>Lọc chương & Chế độ học</span>
+          <span id="bankCountLabel">370 câu</span>
+        </div>
+        <div class="ctrl-row" id="bankFilters" style="margin-bottom:8px;">
+          <button class="chip active" data-filter="all" type="button">Tất cả</button>
+          <button class="chip" data-filter="1" type="button">C1 (50)</button>
+          <button class="chip" data-filter="2" type="button">C2 (160)</button>
+          <button class="chip" data-filter="3" type="button">C3 (160)</button>
+          <button class="chip" data-filter="edited" type="button" id="chipEdited">Đã sửa (0)</button>
+        </div>
+        <div class="ctrl-row">
+          <input id="bankSearch" type="text" placeholder="Tìm số câu (VD: 2.68) hoặc từ khóa..." style="flex:1;min-width:160px;">
+          <button id="btnToggleAnswers" class="solid" type="button">Đáp án: Hiện</button>
+          <button id="btnBankMode" type="button">Danh sách</button>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-head">
+          <span>Sao lưu & Tiến độ thi cá nhân</span>
+          <span id="historyInfoLine">Đã thi: 0 đề</span>
+        </div>
+        <div class="sync-inline" id="th3SyncRow">
+          <input id="syncCodeBox" type="text" placeholder="Mã TH3:... để sao lưu hoặc nhập đáp án hàng loạt">
+          <button id="btnCopySyncCode" class="solid" type="button">Sao chép</button>
+          <button id="btnApplySyncCode" type="button" class="editor-only hidden">Nhập lên server</button>
+        </div>
+        <div class="ctrl-row">
+          <button id="btnExportJson" type="button">Xuất JSON</button>
+          <button id="btnImportJson" type="button" class="editor-only hidden">Nhập JSON lên server</button>
+          <input id="fileImportInput" type="file" accept=".json" style="display:none">
+          <button id="btnResetSeen" type="button">Xóa tiến độ thi của tôi</button>
+          <button id="btnResetAll" class="dashed admin-only hidden" type="button">Khôi phục gốc toàn bộ (Admin)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KHUNG 3 PANEL -->
+    <main class="stage-3d">
+      <section id="panel-bank" class="panel active">
+        <div id="bankContainer"></div>
+      </section>
+
+      <section id="panel-errors" class="panel">
+        <div class="exam-header">
+          <span id="errSummaryText">CÂU LỖI: 0 CÂU</span>
+          <span id="errPermHint" style="font-size:13px;font-weight:600;">Chỉ xem</span>
+        </div>
+        <div id="errorsContainer" class="q-list"></div>
+      </section>
+
+      <section id="panel-exam" class="panel">
+        <div id="examRoot"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL ĐĂNG NHẬP -->
+  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="q-head">
+        <strong>Đăng nhập tài khoản chỉnh sửa</strong>
+        <button type="button" id="btnCloseLogin" class="sm">Đóng</button>
+      </div>
+      <p style="font-size:13px;margin-bottom:12px;">
+        Người xem không cần đăng nhập. Chỉ Admin hoặc tài khoản được Admin cấp quyền mới đăng nhập để sửa và đồng bộ đáp án cho mọi thiết bị.
+      </p>
+      <form id="loginForm">
+        <div class="field-group">
+          <label class="field-label" for="loginUsername">Tên đăng nhập</label>
+          <input id="loginUsername" type="text" autocomplete="username" placeholder="VD: admin" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">Mật khẩu</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." required>
+        </div>
+        <div id="loginError" class="form-error"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelLogin">Hủy</button>
+          <button type="submit" id="btnSubmitLogin" class="solid">Đăng nhập</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ĐỔI MẬT KHẨU -->
+  <div id="changePassModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="q-head">
+        <strong>Đổi mật khẩu cá nhân</strong>
+        <button type="button" id="btnCloseChangePass" class="sm">Đóng</button>
+      </div>
+      <form id="changePassForm">
+        <div class="field-group">
+          <label class="field-label" for="cpCurrent">Mật khẩu hiện tại</label>
+          <input id="cpCurrent" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cpNew">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <input id="cpNew" type="password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cpConfirm">Nhập lại mật khẩu mới</label>
+          <input id="cpConfirm" type="password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div id="changePassError" class="form-error"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelChangePass">Hủy</button>
+          <button type="submit" class="solid">Cập nhật mật khẩu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL QUẢN TRỊ ADMIN (CẤP TÀI KHOẢN + LỊCH SỬ SỬA) -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="q-head">
+        <strong>Quản trị phân quyền & Lịch sử</strong>
+        <button type="button" id="btnCloseAdmin" class="sm">Đóng</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="chip active" data-admin-tab="users">Cấp & quản lý tài khoản</button>
+        <button type="button" class="chip" data-admin-tab="audit">Lịch sử chỉnh sửa</button>
+      </div>
+
+      <div id="adminTabUsers">
+        <form id="createUserForm" class="exam-box" style="padding:14px;margin-bottom:14px;">
+          <div style="font-weight:700;margin-bottom:10px;">+ Cấp tài khoản chỉnh sửa mới</div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="newUsername">Tên đăng nhập</label>
+              <input id="newUsername" type="text" placeholder="vd: loptruong" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="newDisplayName">Tên hiển thị</label>
+              <input id="newDisplayName" type="text" placeholder="vd: Lớp trưởng Minh" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="newPassword">Mật khẩu cấp ban đầu</label>
+              <input id="newPassword" type="text" placeholder="Ít nhất 6 ký tự" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="newRole">Quyền hạn</label>
+              <select id="newRole">
+                <option value="editor">Biên tập viên (Chỉ sửa đáp án)</option>
+                <option value="admin">Quản trị viên (Sửa + Cấp tài khoản)</option>
+              </select>
+            </div>
+          </div>
+          <div id="createUserError" class="form-error"></div>
+          <div class="modal-actions" style="margin-top:6px;">
+            <button type="submit" class="solid">Tạo tài khoản</button>
+          </div>
+        </form>
+
+        <div style="font-weight:700;margin-bottom:8px;">Danh sách tài khoản đã cấp</div>
+        <div id="adminUsersList">Đang tải...</div>
+      </div>
+
+      <div id="adminTabAudit" class="hidden">
+        <div id="adminAuditList">Đang tải...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SỬA CÂU HỎI (ĐỒNG BỘ TỚI MỌI NGƯỜI XEM) -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="q-head">
+        <strong id="editModalTitle">Sửa câu hỏi (Đồng bộ ngay)</strong>
+        <button type="button" id="btnCloseEdit" class="sm">Đóng</button>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="editQ">Nội dung câu hỏi</label>
+        <textarea id="editQ" rows="3"></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="editOpt0">Phương án A</label>
+        <input id="editOpt0" type="text">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="editOpt1">Phương án B</label>
+        <input id="editOpt1" type="text">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="editOpt2">Phương án C</label>
+        <input id="editOpt2" type="text">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="editOpt3">Phương án D</label>
+        <input id="editOpt3" type="text">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="editAns">Đáp án đúng</label>
+        <select id="editAns">
+          <option value="0">A</option>
+          <option value="1">B</option>
+          <option value="2">C</option>
+          <option value="3">D</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="editErr"> Đánh dấu vào mục Lỗi
+        </label>
+      </div>
+      <div id="editError" class="form-error"></div>
+      <div class="modal-actions">
+        <button type="button" id="btnRevertOne" class="dashed">Hoàn tác về gốc</button>
+        <button type="button" id="btnSaveEdit" class="solid">Lưu & Đồng bộ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐẶT LẠI MẬT KHẨU CHO TÀI KHOẢN (ADMIN) -->
+  <div id="resetPassModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="q-head">
+        <strong id="resetPassTitle">Đặt lại mật khẩu</strong>
+        <button type="button" id="btnCloseResetPass" class="sm">Đóng</button>
+      </div>
+      <form id="resetPassForm">
+        <div class="field-group">
+          <label class="field-label" for="rpNewPassword">Mật khẩu mới (ít nhất 6 ký tự)</label>
+          <input id="rpNewPassword" type="text" minlength="6" required>
+        </div>
+        <div id="resetPassError" class="form-error"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelResetPass">Hủy</button>
+          <button type="submit" class="solid">Lưu mật khẩu mới</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <h3 id="confirmTitle" style="margin-bottom:8px;">Xác nhận</h3>
+      <p id="confirmMsg" style="margin-bottom:16px;"></p>
+      <div class="modal-actions">
+        <button type="button" id="btnConfirmCancel">Hủy</button>
+        <button type="button" id="btnConfirmOk" class="solid">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/questions-data.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
