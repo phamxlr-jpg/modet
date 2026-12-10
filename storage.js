@@ -23,6 +23,9 @@ class Store {
       updatedAt: Date.now(),
       edits: {},
       users: [],
+      accessRequests: [],
+      pushSubscriptions: [],
+      vapidKeys: null,
       sessions: {},
       audit: []
     };
@@ -94,6 +97,9 @@ class Store {
       updatedAt: typeof loaded.updatedAt === 'number' ? loaded.updatedAt : empty.updatedAt,
       edits: loaded.edits && typeof loaded.edits === 'object' ? loaded.edits : {},
       users: Array.isArray(loaded.users) ? loaded.users : [],
+      accessRequests: Array.isArray(loaded.accessRequests) ? loaded.accessRequests : [],
+      pushSubscriptions: Array.isArray(loaded.pushSubscriptions) ? loaded.pushSubscriptions : [],
+      vapidKeys: loaded.vapidKeys && loaded.vapidKeys.publicKey && loaded.vapidKeys.privateKey ? loaded.vapidKeys : null,
       sessions: loaded.sessions && typeof loaded.sessions === 'object' ? loaded.sessions : {},
       audit: Array.isArray(loaded.audit) ? loaded.audit.slice(0, 150) : []
     };
@@ -150,6 +156,15 @@ class Store {
   getUserByUsername(username) {
     const norm = normalizeUsername(username);
     return this.data.users.find((u) => u.username === norm) || null;
+  }
+
+  getAccessRequestById(id) {
+    return this.data.accessRequests.find((r) => r.id === id) || null;
+  }
+
+  getPendingRequestByUsername(username) {
+    const norm = normalizeUsername(username);
+    return this.data.accessRequests.find((r) => r.username === norm) || null;
   }
 
   getSessionUser(token) {

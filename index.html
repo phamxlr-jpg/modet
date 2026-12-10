@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Triết học Mác - Lênin • 370 Câu Trắc Nghiệm (Đồng bộ trực tuyến)</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#2B1D16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <style>
     /* ==========================================================================
        1. HỆ THỐNG 3 MÀU TỐI GIẢN: NÂU (MẶC ĐỊNH) - TRẮNG - ĐEN
@@ -772,8 +777,9 @@
           <span id="syncVersionLabel">Bản đồng bộ #1</span>
         </div>
         <div class="ctrl-row" id="accountActionsRow">
-          <button type="button" id="btnDrawerLogin" class="solid">Đăng nhập tài khoản sửa</button>
-          <button type="button" id="btnDrawerAdmin" class="solid hidden">Quản lý tài khoản & Lịch sử</button>
+          <button type="button" id="btnDrawerLogin" class="solid">Đăng nhập / Xin quyền sửa</button>
+          <button type="button" id="btnDrawerAdmin" class="solid hidden">Quản lý tài khoản & Yêu cầu</button>
+          <button type="button" id="btnDrawerPushEnable" class="admin-only hidden">Bật thông báo điện thoại</button>
           <button type="button" id="btnDrawerChangePass" class="hidden">Đổi mật khẩu</button>
           <button type="button" id="btnDrawerLogout" class="dashed hidden">Đăng xuất</button>
           <button type="button" id="btnForceRefresh">Tải lại đáp án mới nhất</button>
@@ -851,31 +857,67 @@
     </main>
   </div>
 
-  <!-- MODAL ĐĂNG NHẬP -->
+  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ XIN CẤP QUYỀN -->
   <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card" style="max-width:420px;">
+    <div class="modal-card" style="max-width:440px;">
       <div class="q-head">
-        <strong>Đăng nhập tài khoản chỉnh sửa</strong>
+        <strong id="authModalTitle">Tài khoản chỉnh sửa</strong>
         <button type="button" id="btnCloseLogin" class="sm">Đóng</button>
       </div>
-      <p style="font-size:13px;margin-bottom:12px;">
-        Người xem không cần đăng nhập. Chỉ Admin hoặc tài khoản được Admin cấp quyền mới đăng nhập để sửa và đồng bộ đáp án cho mọi thiết bị.
-      </p>
-      <form id="loginForm">
-        <div class="field-group">
-          <label class="field-label" for="loginUsername">Tên đăng nhập</label>
-          <input id="loginUsername" type="text" autocomplete="username" placeholder="VD: admin" required>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="loginPassword">Mật khẩu</label>
-          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." required>
-        </div>
-        <div id="loginError" class="form-error"></div>
-        <div class="modal-actions">
-          <button type="button" id="btnCancelLogin">Hủy</button>
-          <button type="submit" id="btnSubmitLogin" class="solid">Đăng nhập</button>
-        </div>
-      </form>
+      <div class="admin-tabs">
+        <button type="button" class="chip active" data-auth-tab="login">Đăng nhập</button>
+        <button type="button" class="chip" data-auth-tab="register">Đăng ký xin quyền</button>
+      </div>
+
+      <div id="authTabLogin">
+        <p style="font-size:13px;margin-bottom:12px;">
+          Người xem không cần đăng nhập. Chỉ Admin hoặc tài khoản được Admin cấp quyền mới đăng nhập để sửa và đồng bộ đáp án cho mọi thiết bị.
+        </p>
+        <form id="loginForm">
+          <div class="field-group">
+            <label class="field-label" for="loginUsername">Tên đăng nhập</label>
+            <input id="loginUsername" type="text" autocomplete="username" placeholder="VD: admin" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="loginPassword">Mật khẩu</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." required>
+          </div>
+          <div id="loginError" class="form-error"></div>
+          <div class="modal-actions">
+            <button type="button" id="btnCancelLogin">Hủy</button>
+            <button type="submit" id="btnSubmitLogin" class="solid">Đăng nhập</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="authTabRegister" class="hidden">
+        <p style="font-size:13px;margin-bottom:12px;">
+          Điền thông tin để gửi yêu cầu cấp quyền chỉnh sửa tới Admin. Khi được Admin duyệt, bạn dùng đúng tài khoản này để đăng nhập.
+        </p>
+        <form id="requestAccessForm">
+          <div class="field-group">
+            <label class="field-label" for="reqUsername">Tên đăng nhập mong muốn</label>
+            <input id="reqUsername" type="text" autocomplete="username" placeholder="VD: minh_to2 (chữ thường, số, . _ -)" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="reqDisplayName">Tên hiển thị</label>
+            <input id="reqDisplayName" type="text" placeholder="VD: Nguyễn Văn Minh - Tổ 2" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="reqPassword">Mật khẩu tự chọn (tối thiểu 6 ký tự)</label>
+            <input id="reqPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Nhập mật khẩu bạn muốn dùng..." required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="reqNote">Lời nhắn cho Admin (không bắt buộc)</label>
+            <input id="reqNote" type="text" maxlength="300" placeholder="VD: Mình phụ trách rà soát Chương 2">
+          </div>
+          <div id="reqAccessMsg" class="form-error"></div>
+          <div class="modal-actions">
+            <button type="button" id="btnCancelReq">Hủy</button>
+            <button type="submit" id="btnSubmitReq" class="solid">Gửi yêu cầu cho Admin</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -916,12 +958,27 @@
         <button type="button" id="btnCloseAdmin" class="sm">Đóng</button>
       </div>
 
-      <div class="admin-tabs">
-        <button type="button" class="chip active" data-admin-tab="users">Cấp & quản lý tài khoản</button>
-        <button type="button" class="chip" data-admin-tab="audit">Lịch sử chỉnh sửa</button>
+      <div class="admin-tabs" style="flex-wrap:wrap;">
+        <button type="button" class="chip active" data-admin-tab="requests" id="adminTabBtnRequests">Yêu cầu (0)</button>
+        <button type="button" class="chip" data-admin-tab="users">Tài khoản</button>
+        <button type="button" class="chip" data-admin-tab="audit">Lịch sử sửa</button>
       </div>
 
-      <div id="adminTabUsers">
+      <div id="adminTabRequests">
+        <div class="exam-box" style="padding:14px;margin-bottom:14px;">
+          <div style="font-weight:700;margin-bottom:6px;">Thông báo nổi trên điện thoại (Android / Chrome App)</div>
+          <div id="pushStatusLine" style="font-size:13px;margin-bottom:10px;">Đang kiểm tra trạng thái thông báo...</div>
+          <div class="ctrl-row">
+            <button type="button" id="btnPushEnable" class="solid sm">Bật thông báo máy này</button>
+            <button type="button" id="btnPushTest" class="sm">Gửi thử tin nhắn nổi</button>
+            <button type="button" id="btnPushDisable" class="sm dashed hidden">Tắt trên máy này</button>
+          </div>
+        </div>
+        <div style="font-weight:700;margin-bottom:8px;">Yêu cầu xin cấp quyền đang chờ duyệt</div>
+        <div id="adminRequestsList">Đang tải...</div>
+      </div>
+
+      <div id="adminTabUsers" class="hidden">
         <form id="createUserForm" class="exam-box" style="padding:14px;margin-bottom:14px;">
           <div style="font-weight:700;margin-bottom:10px;">+ Cấp tài khoản chỉnh sửa mới</div>
           <div class="form-grid-2">

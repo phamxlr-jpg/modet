@@ -26,6 +26,7 @@
     onlineCount: 1,
     connected: false,
     user: null,
+    pendingRequestsCount: 0,
 
     // Dữ liệu CÁ NHÂN lưu cục bộ riêng trên từng thiết bị
     seenIds: [],
@@ -42,6 +43,9 @@
   let eventSource = null;
   let resetPassTarget = null;
   let adminUsersCache = [];
+  let adminRequestsCache = [];
+  let swRegistration = null;
+  let handledOpenRequestsParam = false;
 
   /* ==========================================================================
      TIỆN ÍCH CHUNG & API
@@ -216,6 +220,12 @@
       btnDrawerLogout.classList.remove('hidden');
       warnBanner.classList.toggle('show', Boolean(state.user.mustChangePassword));
       if (errHint) errHint.textContent = 'Bấm chọn đáp án đúng để đồng bộ ngay';
+
+      const pending = state.pendingRequestsCount || 0;
+      btnOpenAdmin.textContent = pending > 0 ? `Quản trị (${pending})` : 'Quản trị';
+      btnDrawerAdmin.textContent = pending > 0 ? `Quản lý tài khoản & Yêu cầu (${pending})` : 'Quản lý tài khoản & Yêu cầu';
+      const reqTabBtn = document.getElementById('adminTabBtnRequests');
+      if (reqTabBtn) reqTabBtn.textContent = `Yêu cầu (${pending})`;
     }
 
     document.querySelectorAll('.editor-only').forEach((el) => {
@@ -233,9 +243,22 @@
       state.version = data.version || 1;
       state.onlineCount = data.onlineCount || 1;
       state.user = data.user || null;
+      state.pendingRequestsCount = typeof data.pendingRequestsCount === 'number' ? data.pendingRequestsCount : 0;
       updateConnectionUI();
       updateAuthUI();
       renderCurrentTab();
+
+      if (!handledOpenRequestsParam && isAdmin()) {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('open') === 'requests') {
+          handledOpenRequestsParam = true;
+          try {
+            window.history.replaceState({}, '', window.location.pathname);
+          } catch {}
+          openAdminModal('requests');
+        }
+      }
+
       if (showNotify) showToast('✓ Đã tải đáp án mới nhất từ máy chủ.');
     } catch (e) {
       console.error('Lỗi đồng bộ máy chủ:', e);
@@ -310,6 +333,25 @@
         }
       } catch (err) {
         console.error('Lỗi xử lý edits_full:', err);
+      }
+    });
+
+    eventSource.addEventListener('access_request_update', (e) => {
+      try {
+        const payload = JSON.parse(e.data);
+        if (!isAdmin()) return;
+        const prevCount = state.pendingRequestsCount || 0;
+        const nextCount = typeof payload.pendingCount === 'number' ? payload.pendingCount : prevCount;
+        state.pendingRequestsCount = nextCount;
+        updateAuthUI();
+        if (nextCount > prevCount) {
+          showToast('🔔 Có yêu cầu xin cấp quyền mới!');
+        }
+        if (document.getElementById('adminModal').classList.contains('open')) {
+          loadAdminRequests();
+        }
+      } catch (err) {
+        console.error('Lỗi xử lý access_request_update:', err);
       }
     });
 
@@ -990,11 +1032,29 @@
     document.getElementById('editModal').classList.remove('open');
   }
 
-  function openLoginModal() {
+  function setAuthTab(tab) {
+    document.querySelectorAll('[data-auth-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.authTab === tab);
+    });
+    document.getElementById('authTabLogin').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('authTabRegister').classList.toggle('hidden', tab !== 'register');
+    document.getElementById('authModalTitle').textContent =
+      tab === 'register' ? 'Đăng ký xin cấp quyền sửa' : 'Đăng nhập tài khoản chỉnh sửa';
     showFormError('loginError', '');
+    showFormError('reqAccessMsg', '');
+  }
+
+  function openLoginModal(tab = 'login') {
+    showFormError('loginError', '');
+    showFormError('reqAccessMsg', '');
     document.getElementById('loginForm').reset();
+    document.getElementById('requestAccessForm').reset();
+    setAuthTab(tab === 'register' ? 'register' : 'login');
     document.getElementById('loginModal').classList.add('open');
-    setTimeout(() => document.getElementById('loginUsername').focus(), 60);
+    setTimeout(() => {
+      const target = document.getElementById(tab === 'register' ? 'reqUsername' : 'loginUsername');
+      if (target) target.focus();
+    }, 60);
   }
 
   function closeLoginModal() {
@@ -1036,12 +1096,12 @@
     document.getElementById('confirmModal').classList.remove('open');
   }
 
-  async function openAdminModal() {
+  async function openAdminModal(defaultTab = 'requests') {
     if (!isAdmin()) return;
     showFormError('createUserError', '');
     document.getElementById('adminModal').classList.add('open');
-    setAdminTab('users');
-    await Promise.all([loadAdminUsers(), loadAdminAudit()]);
+    setAdminTab(defaultTab);
+    await Promise.all([loadAdminRequests(), loadAdminUsers(), loadAdminAudit(), refreshPushUI()]);
   }
 
   function closeAdminModal() {
@@ -1052,9 +1112,202 @@
     document.querySelectorAll('[data-admin-tab]').forEach((b) => {
       b.classList.toggle('active', b.dataset.adminTab === tab);
     });
+    document.getElementById('adminTabRequests').classList.toggle('hidden', tab !== 'requests');
     document.getElementById('adminTabUsers').classList.toggle('hidden', tab !== 'users');
     document.getElementById('adminTabAudit').classList.toggle('hidden', tab !== 'audit');
-    if (tab === 'audit') loadAdminAudit();
+    if (tab === 'requests') {
+      loadAdminRequests();
+      refreshPushUI();
+    } else if (tab === 'audit') {
+      loadAdminAudit();
+    }
+  }
+
+  async function loadAdminRequests() {
+    const box = document.getElementById('adminRequestsList');
+    if (!box) return;
+    box.textContent = 'Đang tải danh sách yêu cầu...';
+    try {
+      const data = await apiFetch('/api/admin/requests', { method: 'GET' });
+      adminRequestsCache = data.requests || [];
+      state.pendingRequestsCount = adminRequestsCache.length;
+      updateAuthUI();
+
+      if (adminRequestsCache.length === 0) {
+        box.innerHTML = '<div class="user-row">Không có yêu cầu nào đang chờ duyệt.</div>';
+        return;
+      }
+      box.innerHTML = adminRequestsCache.map((r) => `
+        <div class="user-row">
+          <div class="user-row-top">
+            <div>
+              <strong>${escHtml(r.displayName)}</strong>
+              <span style="opacity:0.8;">(@${escHtml(r.username)})</span>
+            </div>
+            <span class="badge">${escHtml(formatTime(r.createdAt))}</span>
+          </div>
+          <div class="user-row-meta">
+            ${r.note ? `Lời nhắn: "${escHtml(r.note)}"` : 'Không có lời nhắn kèm theo'}
+          </div>
+          <div class="user-row-actions">
+            <button type="button" class="sm solid" data-req-approve-editor="${r.id}">Duyệt (Biên tập)</button>
+            <button type="button" class="sm" data-req-approve-admin="${r.id}">Duyệt (Admin)</button>
+            <button type="button" class="sm dashed" data-req-reject="${r.id}">Từ chối</button>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      box.innerHTML = `<div class="user-row">${escHtml(e.message)}</div>`;
+    }
+  }
+
+  /* ==========================================================================
+     THÔNG BÁO ĐẨY WEB PUSH CHO ADMIN (ANDROID / CHROME PWA / DESKTOP)
+     ========================================================================== */
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
+
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) return 'Điện thoại Android (Chrome/App)';
+    if (/iPhone|iPad/i.test(ua)) return 'iPhone / iPad';
+    if (/Windows/i.test(ua)) return 'Máy tính Windows';
+    if (/Mac/i.test(ua)) return 'Máy tính Mac';
+    return 'Trình duyệt Web';
+  }
+
+  async function ensureServiceWorker() {
+    if (!('serviceWorker' in navigator)) return null;
+    if (swRegistration) return swRegistration;
+    try {
+      swRegistration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      await navigator.serviceWorker.ready;
+      return swRegistration;
+    } catch (e) {
+      console.error('Lỗi đăng ký Service Worker:', e);
+      return null;
+    }
+  }
+
+  async function refreshPushUI() {
+    const line = document.getElementById('pushStatusLine');
+    const btnEnable = document.getElementById('btnPushEnable');
+    const btnDisable = document.getElementById('btnPushDisable');
+    const btnDrawer = document.getElementById('btnDrawerPushEnable');
+    if (!line || !btnEnable || !btnDisable) return;
+
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      line.textContent = 'Trình duyệt này chưa hỗ trợ thông báo đẩy (iPhone cần bấm Chia sẻ → Thêm vào Màn hình chính trước).';
+      btnEnable.classList.add('hidden');
+      btnDisable.classList.add('hidden');
+      if (btnDrawer) btnDrawer.textContent = 'Thiết bị không hỗ trợ Push';
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      line.textContent = 'Bạn đã chặn thông báo trong cài đặt Chrome/Android. Hãy vào Cài đặt trang web → Thông báo → Cho phép.';
+      btnEnable.classList.remove('hidden');
+      btnDisable.classList.add('hidden');
+      if (btnDrawer) btnDrawer.textContent = 'Thông báo đang bị chặn';
+      return;
+    }
+
+    const reg = await ensureServiceWorker();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (sub) {
+      line.textContent = '✓ Đã bật nhận thông báo nổi trên thiết bị này. Khi có người xin quyền, điện thoại sẽ báo như tin nhắn.';
+      btnEnable.classList.add('hidden');
+      btnDisable.classList.remove('hidden');
+      if (btnDrawer) btnDrawer.textContent = '✓ Đã bật thông báo điện thoại';
+    } else {
+      line.textContent = 'Chưa bật thông báo đẩy trên thiết bị này. Bấm nút bên dưới để nhận tin nhắn nổi khi có người xin quyền.';
+      btnEnable.classList.remove('hidden');
+      btnDisable.classList.add('hidden');
+      if (btnDrawer) btnDrawer.textContent = 'Bật thông báo điện thoại';
+    }
+  }
+
+  async function enableAdminPush() {
+    if (!isAdmin()) return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      showToast('Trình duyệt này chưa hỗ trợ Push Notification.');
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        showToast('Bạn chưa cấp quyền Thông báo cho trang web.');
+        await refreshPushUI();
+        return;
+      }
+      const reg = await ensureServiceWorker();
+      if (!reg) {
+        showToast('Không thể khởi tạo Service Worker.');
+        return;
+      }
+      const keyData = await apiFetch('/api/admin/push/vapid-public-key', { method: 'GET' });
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+        });
+      }
+      await apiFetch('/api/admin/push/subscribe', {
+        method: 'POST',
+        body: JSON.stringify({
+          subscription: sub.toJSON(),
+          deviceLabel: getDeviceLabel()
+        })
+      });
+      await refreshPushUI();
+      showToast('✓ Đã bật thông báo nổi trên thiết bị này!');
+    } catch (err) {
+      console.error('Lỗi bật push:', err);
+      showToast('Không thể bật thông báo: ' + (err.message || 'Lỗi không xác định'));
+    }
+  }
+
+  async function disableAdminPush() {
+    try {
+      const reg = await ensureServiceWorker();
+      const sub = reg ? await reg.pushManager.getSubscription() : null;
+      if (sub) {
+        await apiFetch('/api/admin/push/unsubscribe', {
+          method: 'POST',
+          body: JSON.stringify({ endpoint: sub.endpoint })
+        });
+        await sub.unsubscribe();
+      }
+      await refreshPushUI();
+      showToast('Đã tắt thông báo đẩy trên thiết bị này.');
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  async function testAdminPush() {
+    try {
+      const res = await apiFetch('/api/admin/push/test', { method: 'POST' });
+      if (res.total === 0) {
+        showToast('Chưa có thiết bị nào bật thông báo. Hãy bấm "Bật thông báo máy này" trước!');
+      } else if (res.sent > 0) {
+        showToast(`✓ Đã gửi tin nhắn thử tới ${res.sent} thiết bị!`);
+      } else {
+        showToast(`Không gửi được (${res.lastError || 'thiết bị hết hạn'}). Hãy bật lại thông báo.`);
+      }
+      await refreshPushUI();
+    } catch (err) {
+      showToast(err.message);
+    }
   }
 
   async function loadAdminUsers() {
@@ -1332,15 +1585,21 @@
     renderBank();
   };
 
-  // Nút đăng nhập / đăng xuất / đổi mật khẩu / quản trị
-  document.getElementById('btnOpenLogin').onclick = openLoginModal;
-  document.getElementById('btnDrawerLogin').onclick = openLoginModal;
+  // Nút đăng nhập / đăng xuất / đổi mật khẩu / quản trị / thông báo đẩy
+  document.getElementById('btnOpenLogin').onclick = () => openLoginModal('login');
+  document.getElementById('btnDrawerLogin').onclick = () => openLoginModal('login');
   document.getElementById('btnCloseLogin').onclick = closeLoginModal;
   document.getElementById('btnCancelLogin').onclick = closeLoginModal;
+  document.getElementById('btnCancelReq').onclick = closeLoginModal;
 
-  document.getElementById('btnOpenAdmin').onclick = openAdminModal;
-  document.getElementById('btnDrawerAdmin').onclick = openAdminModal;
+  document.getElementById('btnOpenAdmin').onclick = () => openAdminModal('requests');
+  document.getElementById('btnDrawerAdmin').onclick = () => openAdminModal('requests');
   document.getElementById('btnCloseAdmin').onclick = closeAdminModal;
+
+  document.getElementById('btnPushEnable').onclick = enableAdminPush;
+  document.getElementById('btnDrawerPushEnable').onclick = enableAdminPush;
+  document.getElementById('btnPushDisable').onclick = disableAdminPush;
+  document.getElementById('btnPushTest').onclick = testAdminPush;
 
   document.getElementById('btnDrawerChangePass').onclick = openChangePassModal;
   document.getElementById('btnWarnChangePass').onclick = openChangePassModal;
@@ -1357,6 +1616,7 @@
       await apiFetch('/api/auth/logout', { method: 'POST' });
     } catch {}
     state.user = null;
+    state.pendingRequestsCount = 0;
     updateAuthUI();
     renderCurrentTab();
     showToast('Đã đăng xuất về chế độ Người xem.');
@@ -1380,11 +1640,36 @@
       });
       state.user = data.user;
       closeLoginModal();
-      updateAuthUI();
-      renderCurrentTab();
+      await syncFromServer(false);
+      await refreshPushUI();
       showToast(`✓ Xin chào ${state.user.displayName}!`);
     } catch (err) {
       showFormError('loginError', err.message);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  };
+
+  // Form gửi yêu cầu đăng ký xin quyền sửa đáp án
+  document.getElementById('requestAccessForm').onsubmit = async (e) => {
+    e.preventDefault();
+    showFormError('reqAccessMsg', '');
+    const username = document.getElementById('reqUsername').value.trim();
+    const displayName = document.getElementById('reqDisplayName').value.trim();
+    const password = document.getElementById('reqPassword').value;
+    const note = document.getElementById('reqNote').value.trim();
+    const submitBtn = document.getElementById('btnSubmitReq');
+    submitBtn.disabled = true;
+    try {
+      const data = await apiFetch('/api/auth/request-access', {
+        method: 'POST',
+        body: JSON.stringify({ username, displayName, password, note })
+      });
+      document.getElementById('requestAccessForm').reset();
+      showFormError('reqAccessMsg', '✓ ' + (data.message || 'Đã gửi yêu cầu tới Admin!'));
+      showToast('✓ Đã gửi yêu cầu tới Admin!');
+    } catch (err) {
+      showFormError('reqAccessMsg', err.message);
     } finally {
       submitBtn.disabled = false;
     }
@@ -1578,9 +1863,68 @@
 
   // Event delegation toàn cục
   document.addEventListener('click', async (e) => {
+    const authTabBtn = e.target.closest('[data-auth-tab]');
+    if (authTabBtn) {
+      setAuthTab(authTabBtn.dataset.authTab);
+      return;
+    }
+
     const adminTabBtn = e.target.closest('[data-admin-tab]');
     if (adminTabBtn) {
       setAdminTab(adminTabBtn.dataset.adminTab);
+      return;
+    }
+
+    const approveEdBtn = e.target.closest('[data-req-approve-editor]');
+    if (approveEdBtn) {
+      const reqId = approveEdBtn.dataset.reqApproveEditor;
+      try {
+        const res = await apiFetch(`/api/admin/requests/${encodeURIComponent(reqId)}/approve`, {
+          method: 'POST',
+          body: JSON.stringify({ role: 'editor' })
+        });
+        state.pendingRequestsCount = res.pendingCount || 0;
+        updateAuthUI();
+        showToast(`✓ Đã duyệt @${res.user.username} làm Biên tập viên!`);
+        await Promise.all([loadAdminRequests(), loadAdminUsers()]);
+      } catch (err) {
+        showToast(err.message);
+      }
+      return;
+    }
+
+    const approveAdBtn = e.target.closest('[data-req-approve-admin]');
+    if (approveAdBtn) {
+      const reqId = approveAdBtn.dataset.reqApproveAdmin;
+      try {
+        const res = await apiFetch(`/api/admin/requests/${encodeURIComponent(reqId)}/approve`, {
+          method: 'POST',
+          body: JSON.stringify({ role: 'admin' })
+        });
+        state.pendingRequestsCount = res.pendingCount || 0;
+        updateAuthUI();
+        showToast(`✓ Đã duyệt @${res.user.username} làm Admin!`);
+        await Promise.all([loadAdminRequests(), loadAdminUsers()]);
+      } catch (err) {
+        showToast(err.message);
+      }
+      return;
+    }
+
+    const rejectReqBtn = e.target.closest('[data-req-reject]');
+    if (rejectReqBtn) {
+      const reqId = rejectReqBtn.dataset.reqReject;
+      try {
+        const res = await apiFetch(`/api/admin/requests/${encodeURIComponent(reqId)}`, {
+          method: 'DELETE'
+        });
+        state.pendingRequestsCount = res.pendingCount || 0;
+        updateAuthUI();
+        showToast('Đã từ chối yêu cầu.');
+        await loadAdminRequests();
+      } catch (err) {
+        showToast(err.message);
+      }
       return;
     }
 
@@ -1728,4 +2072,13 @@
 
   syncFromServer(false);
   connectSSE();
+  ensureServiceWorker().then(() => refreshPushUI());
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'OPEN_REQUESTS' && isAdmin()) {
+        openAdminModal('requests');
+      }
+    });
+  }
 })();
